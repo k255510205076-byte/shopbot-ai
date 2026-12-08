@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShopBot AI - Chatbot bán hàng</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#f1f5f9;color:#172033;
+}
+header{
+ background:#101d35;color:white;padding:20px;
+ display:flex;align-items:center;justify-content:space-between;
+}
+header h2{margin:0;font-size:22px}
+header span{color:#38e0a0;font-size:13px}
+.container{max-width:850px;margin:25px auto;padding:12px}
+.panel{
+ background:white;border-radius:18px;
+ box-shadow:0 5px 25px #00000012;overflow:hidden;
+}
+.shop{
+ padding:22px;background:#172b4d;color:white;
+}
+.shop h2{margin:0 0 8px}
+.shop p{margin:0;color:#cbd5e1}
+.products{display:flex;gap:12px;padding:18px;overflow-x:auto}
+.product{
+ min-width:145px;background:#f1f5f9;
+ padding:14px;border-radius:12px;flex:1;
+}
+.product .emoji{font-size:35px}
+.product h4{margin:8px 0}
+.product p{font-size:14px;color:#64748b}
+.product button{
+ background:#2563eb;color:white;border:0;
+ padding:9px;border-radius:8px;width:100%;
+}
+.chat-title{
+ padding:15px 20px;background:#2563eb;
+ color:white;font-weight:bold;
+}
+.messages{
+ height:340px;overflow-y:auto;padding:18px;
+ background:#f8fafc;
+}
+.msg{
+ padding:11px 14px;border-radius:14px;
+ margin:9px 0;max-width:85%;line-height:1.5;
+ white-space:pre-wrap;
+}
+.bot{background:white;border:1px solid #e2e8f0}
+.user{background:#2563eb;color:white;margin-left:auto}
+.quick{display:flex;gap:8px;flex-wrap:wrap;padding:12px}
+.quick button{
+ border:1px solid #2563eb;color:#2563eb;
+ background:white;border-radius:20px;padding:8px 12px;
+}
+.input-area{
+ display:flex;padding:14px;gap:8px;
+ border-top:1px solid #e2e8f0;
+}
+.input-area input{
+ flex:1;min-width:0;padding:13px;
+ border:1px solid #cbd5e1;border-radius:10px;
+ font-size:16px;
+}
+.input-area button{
+ border:0;background:#2563eb;color:white;
+ padding:0 20px;border-radius:10px;
+}
+footer{text-align:center;color:#64748b;font-size:12px;padding:18px}
+</style>
+</head>
+<body>
+<header>
+ <div>
+  <h2>🤖 ShopBot AI</h2>
+  <span>● Hệ thống chatbot bán hàng</span>
+ </div>
+ <strong>V1.0</strong>
+</header>
+
+<div class="container">
+ <div class="panel">
+  <div class="shop">
+   <h2>🛍️ Cửa hàng của bạn</h2>
+   <p>Xin chào! Chúng tôi luôn sẵn sàng phục vụ bạn.</p>
+  </div>
+
+  <div class="products">
+   <div class="product">
+    <div class="emoji">👕</div>
+    <h4>Áo thun</h4>
+    <p>Giá: 150.000đ</p>
+    <button onclick="ask('Tôi muốn mua áo thun')">Mua ngay</button>
+   </div>
+   <div class="product">
+    <div class="emoji">👟</div>
+    <h4>Giày thể thao</h4>
+    <p>Giá: 450.000đ</p>
+    <button onclick="ask('Tôi muốn mua giày thể thao')">Mua ngay</button>
+   </div>
+   <div class="product">
+    <div class="emoji">🎒</div>
+    <h4>Balo</h4>
+    <p>Giá: 250.000đ</p>
+    <button onclick="ask('Tôi muốn mua balo')">Mua ngay</button>
+   </div>
+  </div>
+
+  <div class="chat-title">💬 Tư vấn khách hàng trực tuyến</div>
+  <div class="messages" id="messages">
+   <div class="msg bot">
+    Xin chào! 👋 Chào mừng bạn đến với cửa hàng.
+
+    Tôi có thể giúp bạn:
+    - Tư vấn sản phẩm
+    - Báo giá
+    - Hướng dẫn đặt hàng
+
+    Bạn cần hỗ trợ gì ạ?
+   </div>
+  </div>
+
+  <div class="quick">
+   <button onclick="ask('Xem sản phẩm')">🛍️ Sản phẩm</button>
+   <button onclick="ask('Bảng giá')">💰 Bảng giá</button>
+   <button onclick="ask('Phí vận chuyển')">🚚 Vận chuyển</button>
+   <button onclick="ask('Đặt hàng')">📦 Đặt hàng</button>
+  </div>
+
+  <div class="input-area">
+   <input id="message" placeholder="Nhập tin nhắn..." onkeydown="if(event.key==='Enter')send()">
+   <button onclick="send()">Gửi ➤</button>
+  </div>
+ </div>
+ <footer>Powered by ShopBot AI | Demo phiên bản 1.0</footer>
+</div>
+
+<script>
+const products = [
+ {name:"Áo thun",price:150000},
+ {name:"Giày thể thao",price:450000},
+ {name:"Balo",price:250000}
+];
+
+function addMessage(text,type){
+ const box=document.getElementById("messages");
+ const div=document.createElement("div");
+ div.className="msg "+type;
+ div.textContent=text;
+ box.appendChild(div);
+ box.scrollTop=box.scrollHeight;
+}
+
+function reply(text){
+ const t=text.toLowerCase();
+ if(t.includes("giá")||t.includes("bao nhiêu")){
+  return "Bảng giá sản phẩm:\n👕 Áo thun: 150.000đ\n👟 Giày thể thao: 450.000đ\n🎒 Balo: 250.000đ\nBạn quan tâm sản phẩm nào?";
+ }
+ if(t.includes("sản phẩm")||t.includes("xem hàng")){
+  return "Cửa hàng hiện có:\n👕 Áo thun: 150.000đ\n👟 Giày thể thao: 450.000đ\n🎒 Balo: 250.000đ\nBạn muốn mua sản phẩm nào?";
+ }
+ if(t.includes("vận chuyển")||t.includes("ship")){
+  return "Cửa hàng hỗ trợ giao hàng. Phí vận chuyển sẽ được xác nhận theo địa chỉ của bạn nhé!";
+ }
+ if(t.includes("mua")||t.includes("đặt hàng")){
+  return "Rất vui được phục vụ bạn! 🥰\nBạn vui lòng cung cấp:\n1. Tên sản phẩm\n2. Số lượng\n3. Họ tên người nhận\n4. Số điện thoại\n5. Địa chỉ giao hàng\nNhân viên sẽ xác nhận đơn hàng.";
+ }
+ if(t.includes("xin chào")||t.includes("hello")||t.includes("chào")){
+  return "Xin chào bạn! 👋 Tôi là trợ lý ShopBot. Bạn muốn tư vấn sản phẩm hay đặt hàng ạ?";
+ }
+ return "Cảm ơn bạn đã nhắn tin! 😊 Bạn có thể hỏi về sản phẩm, giá bán, vận chuyển hoặc đặt hàng. Nếu cần tư vấn riêng, nhân viên cửa hàng sẽ hỗ trợ bạn.";
+}
+
+function ask(text){
+ document.getElementById("message").value=text;
+ send();
+}
+
+function send(){
+ const input=document.getElementById("message");
+ const text=input.value.trim();
+ if(!text)return;
+ addMessage(text,"user");
+ input.value="";
+ setTimeout(()=>addMessage(reply(text),"bot"),400);
+}
+</script>
+</body>
+</html>
